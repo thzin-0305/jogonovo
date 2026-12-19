@@ -1,7 +1,7 @@
 # Para Neonio, com amor. ♡
 
 ## Abrir no computador ou celular
-Descompacte o ZIP inteiro e abra `index.html` em um navegador. Não é necessário instalar nada, criar conta, ou configurar banco de dados. As fotos devem permanecer na pasta `imagens/`.
+Descompacte o ZIP inteiro e abra `index.html` em um navegador. Não é necessário instalar nada, criar conta, ou configurar banco de dados. As fotos e fontes já estão incorporadas ao HTML. A pasta `imagens/` contém cópias originais para edição futura.
 
 ## GitHub Pages
 1. Crie um repositório do GitHub.
@@ -18,7 +18,7 @@ Em `config.js`, o fuso padrão é `America/Sao_Paulo`. Para Mato Grosso do Sul, 
 Playfair Display, Poppins e Caveat são distribuídas localmente, com licenças em `fontes/`. Dancing Script é solicitada ao Google Fonts quando há conexão; em modo offline, a fonte manuscrita local Caveat é usada automaticamente.
 
 ## Arquivos
-- index.html — conteúdo do álbum
+- index.html — álbum completo, com imagens, CSS e JavaScript incorporados
 - style.css — estética de scrapbook, responsividade e animações
 - script.js — quiz, contador e interações
 - config.js — data e fuso horário
