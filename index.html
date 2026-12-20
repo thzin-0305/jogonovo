@@ -58,6 +58,7 @@
         <h2 id="cat-title" tabindex="-1">Uma flor para você!</h2>
         <p class="hand ink">De Theo para Neonio ♡</p>
         <button class="primary" id="cat-continue">Abrir o quiz <span aria-hidden="true">♡</span></button>
+        <button class="secondary" id="skip-quiz" type="button" style="display:block;margin:12px auto 0">Ir direto ao álbum →</button>
       </div>
     </section>
 
@@ -200,7 +201,7 @@
           <div id="notes-locked" class="notebook-login">
             <span class="notebook-envelope" aria-hidden="true">💌</span>
             <h3>Entre no caderninho</h3>
-            <p class="notebook-help">Use sua conta pessoal para acessar os recados de vocês.</p>
+            <p class="notebook-help">Use sua conta pessoal para acessar os recados de vocês. A sessão ficará salva neste navegador até você sair.</p>
             <form id="notes-login-form" class="notebook-form">
               <label for="notes-email">E-mail</label>
               <input id="notes-email" type="email" placeholder="Seu e-mail" required autocomplete="email">
@@ -227,6 +228,12 @@
               <button class="notebook-link" id="notes-refresh" type="button">↻ Atualizar</button>
             </div>
             <div id="notes-history" class="notebook-history" aria-label="Bilhetes recebidos e enviados"></div>
+            <div class="notebook-toolbar" style="margin-top:12px">
+              <button class="notebook-link" id="notes-prev" type="button" disabled>‹ Anterior</button>
+              <span id="notes-page-info" style="font-size:.72rem;text-align:center;color:#795167" aria-live="polite">Página 1 de 1</span>
+              <button class="notebook-link" id="notes-next" type="button" disabled>Próxima ›</button>
+            </div>
+            <p class="notebook-help" style="margin:9px 0 0;text-align:center">5 bilhetes por página. As páginas antigas ficam guardadas. ♡</p>
           </div>
           <p id="notes-status" class="notebook-status" role="status" aria-live="polite"></p>
         </div>
