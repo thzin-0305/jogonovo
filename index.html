@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/config.js" defer></script>
   <script src="assets/script.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="assets/bilhetes.js" defer></script>
 </head>
 <body>
   <div class="effects" id="effects" aria-hidden="true"></div>
@@ -88,7 +90,7 @@
       <header class="album-header">
         <a class="brand" href="#cantinho" aria-label="Theo e Neonio">T <span>♥</span> N</a>
         <nav aria-label="Páginas do álbum">
-          <a href="#cantinho">Nós</a><a href="#tempo">Tempo</a><a href="#patinhas">Pets</a><a href="#jogo">Jogo</a><a href="#poema">Poema</a>
+          <a href="#cantinho">Nós</a><a href="#tempo">Tempo</a><a href="#patinhas">Pets</a><a href="#jogo">Jogo</a><a href="#bilhetes">Bilhetes</a><a href="#poema">Poema</a>
         </nav>
         <button id="petals" class="icon-button" title="Chuva de pétalas" aria-label="Fazer chover pétalas de rosas">❀</button>
       </header>
@@ -185,6 +187,49 @@
           </button>
         </div>
         <p id="map-caption" class="hand ink map-caption" aria-live="polite">Toque em um mapa para ampliar.</p>
+      </section>
+
+      <section id="bilhetes" class="album-section notebook-section" aria-labelledby="notebook-title">
+        <div class="section-heading">
+          <p class="hand ink">Recadinhos para guardar</p>
+          <h2 id="notebook-title">Nosso caderninho de bilhetes</h2>
+          <div class="ornate-rule" aria-hidden="true">✧ ─── ♥ ─── ✧</div>
+        </div>
+        <div class="notebook paper">
+          <div class="notebook-binding" aria-hidden="true"></div>
+          <div id="notes-locked" class="notebook-login">
+            <span class="notebook-envelope" aria-hidden="true">💌</span>
+            <h3>Entre no caderninho</h3>
+            <p class="notebook-help">Use sua conta pessoal para acessar os recados de vocês.</p>
+            <form id="notes-login-form" class="notebook-form">
+              <label for="notes-email">E-mail</label>
+              <input id="notes-email" type="email" placeholder="Seu e-mail" required autocomplete="email">
+              <label for="notes-password">Senha</label>
+              <input id="notes-password" type="password" placeholder="Sua senha" required autocomplete="current-password">
+              <button id="notes-login" class="primary" type="submit">Abrir meu caderninho ♡</button>
+            </form>
+          </div>
+          <div id="notes-open" hidden>
+            <div class="notebook-toolbar">
+              <p id="notes-identity" class="hand ink"></p>
+              <button id="notes-signout" type="button" class="notebook-link">Sair</button>
+            </div>
+            <form id="notes-send-form" class="notebook-form">
+              <label for="notes-body">Seu bilhete</label>
+              <textarea id="notes-body" maxlength="2000" rows="4" placeholder="Escreva um recadinho..." required></textarea>
+              <div class="notebook-send">
+                <span id="notes-count">0 / 2000</span>
+                <button class="primary" id="notes-send" type="submit">Enviar bilhete ♥</button>
+              </div>
+            </form>
+            <div class="notebook-history-bar">
+              <h3>Bilhetes guardados</h3>
+              <button class="notebook-link" id="notes-refresh" type="button">↻ Atualizar</button>
+            </div>
+            <div id="notes-history" class="notebook-history" aria-label="Bilhetes recebidos e enviados"></div>
+          </div>
+          <p id="notes-status" class="notebook-status" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="poema" class="album-section poem-section">
