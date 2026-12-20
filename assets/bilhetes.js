@@ -11,9 +11,22 @@
   const field = el("notes-body"), loginButton = el("notes-login"), sendButton = el("notes-send");
   const dateFormat = new Intl.DateTimeFormat("pt-BR", {dateStyle:"short",timeStyle:"short"});
   let client, member = null, timer = null, generation = 0, reading = false;
+  const PAGE_SIZE = 5;
+  let page = 1, totalPages = 1, followLatest = true, pendingLoad = false, navigation = 0;
+  const prev = el("notes-prev"), next = el("notes-next"), pageInfo = el("notes-page-info");
+  function showPageInfo(total = 0, visible = 0) {
+    pageInfo.textContent = "Página " + page + " de " + totalPages + " · " + visible + "/" + PAGE_SIZE + " bilhetes";
+    prev.disabled = page <= 1;
+    next.disabled = page >= totalPages;
+    prev.style.opacity = prev.disabled ? ".45" : "1";
+    next.style.opacity = next.disabled ? ".45" : "1";
+    pageInfo.title = total + " bilhete(s) guardado(s)";
+  }
   const showLocked = () => {
     generation++;
     member = null; reading = false;
+    page = 1; totalPages = 1; followLatest = true; pendingLoad = false; navigation++;
+    showPageInfo();
     if(timer !== null) clearInterval(timer);
     timer = null;
     open.hidden = true; locked.hidden = false;
@@ -68,22 +81,64 @@
     });
     history.replaceChildren(...cards);
   }
+  async function fetchPage(p) {
+    const start = (p - 1) * PAGE_SIZE;
+    return await client.from("caderninho_bilhetes")
+      .select("id,author_id,author_name,body,created_at",{count:"exact"})
+      .order("created_at",{ascending:true})
+      .order("id",{ascending:true})
+      .range(start,start + PAGE_SIZE - 1);
+  }
   async function loadNotes(manual = false) {
-    if(!member || reading) return;
-    const token = generation;
+    if(!member) return;
+    if(reading) {pendingLoad = true; return;}
+    const token = generation, nav = navigation;
     reading = true;
     try {
-      const {data,error} = await client.from("caderninho_bilhetes")
-        .select("id,author_id,author_name,body,created_at")
-        .order("created_at",{ascending:false}).limit(100);
+      let requested = page;
+      let result = await fetchPage(requested);
       if(token !== generation || !member) return;
-      if(error) throw error;
-      render(data || []);
+      if(nav !== navigation){pendingLoad = true;return;}
+      if(result.error) throw result.error;
+      let total = result.count ?? (result.data || []).length;
+      let pages = Math.max(1,Math.ceil(total/PAGE_SIZE));
+      // Se estiver na página mais recente, acompanhe automaticamente as novas páginas.
+      // Se estiver lendo uma antiga, continue nela.
+      let target = followLatest ? pages : Math.min(page,pages);
+      if(target !== requested) {
+        result = await fetchPage(target);
+        if(token !== generation || !member) return;
+        if(nav !== navigation){pendingLoad = true;return;}
+        if(result.error) throw result.error;
+        total = result.count ?? (result.data || []).length;
+        pages = Math.max(1,Math.ceil(total/PAGE_SIZE));
+        if(target > pages || (followLatest && target !== pages)) {
+          page = Math.min(target,pages);pendingLoad = true;return;
+        }
+      }
+      page = target;
+      totalPages = pages;
+      render(result.data || []);
+      showPageInfo(total,(result.data || []).length);
       if(manual) status("Caderninho atualizado.");
     } catch {
       if(token === generation) status("Não foi possível sincronizar. Verifique a conexão e as regras do banco.");
-    } finally { if(token === generation) reading = false; }
+    } finally {
+      if(token === generation) {
+        reading = false;
+        if(pendingLoad) {pendingLoad = false;void loadNotes();}
+      }
+    }
   }
+  function navigatePage(target) {
+    if(!member || target < 1 || target > totalPages) return;
+    navigation++;
+    page = target;
+    followLatest = page === totalPages;
+    void loadNotes();
+  }
+  prev.addEventListener("click",()=>navigatePage(page - 1));
+  next.addEventListener("click",()=>navigatePage(page + 1));
   async function showAccount(user) {
     const token = ++generation;
     const {data,error} = await client.from("caderninho_membros")
@@ -95,7 +150,9 @@
       status("Esta conta ainda não tem acesso ao caderninho. Confira a configuração do Supabase.");
       return;
     }
-    member = data; locked.hidden = true; open.hidden = false;
+    member = data; page = 1; totalPages = 1; followLatest = true; pendingLoad = false; reading = false; navigation++;
+    locked.hidden = true; open.hidden = false;
+    showPageInfo();
     el("notes-identity").textContent = "Olá, " + member.display_name + "! ♡";
     status("Conectado. Os bilhetes são atualizados a cada 5 segundos.");
     if(timer !== null) clearInterval(timer);
@@ -109,7 +166,7 @@
     return;
   }
   try {
-    client = window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+    client = window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   } catch {
     loginButton.disabled = true;
     status("Não foi possível iniciar o Supabase. Confira a configuração.");
@@ -148,15 +205,45 @@
       if(error) throw error;
       field.value = ""; el("notes-count").textContent = "0 / 2000";
       status("Bilhete enviado! ♡");
+      followLatest = true; navigation++;
       await loadNotes();
     } catch {if(token === generation) status("O bilhete não foi enviado. Confira a conexão e tente novamente.");}
     finally {busy(sendButton,false,"Enviar bilhete ♥","Enviando...");}
   });
   el("notes-refresh").addEventListener("click",()=>loadNotes(true));
   el("notes-signout").addEventListener("click",async ()=>{
-    showLocked(); status("Saindo...");
+    showLocked(); loginButton.disabled = true; status("Saindo...");
     try {await client.auth.signOut({scope:"local"});}
-    finally {showLocked();status("Você saiu do caderninho.");}
+    finally {showLocked();loginButton.disabled = false;status("Você saiu do caderninho.");}
   });
   document.addEventListener("visibilitychange",()=>{if(!document.hidden && member)loadNotes();});
+  // O Supabase guarda tokens da sessão no navegador, nunca a senha em texto.
+  // Valide a sessão no servidor e confirme a associação à lista dos dois membros.
+  async function restoreSession() {
+    loginButton.disabled = true;
+    status("Verificando sua sessão...");
+    try {
+      const {data,error} = await client.auth.getSession();
+      if(error) throw error;
+      if(!data.session) {status("");return;}
+      const verified = await client.auth.getUser();
+      if(verified.error || !verified.data.user) {
+        await client.auth.signOut({scope:"local"});
+        showLocked();status("Sua sessão expirou. Entre novamente.");
+        return;
+      }
+      await showAccount(verified.data.user);
+    } catch {
+      status("Não foi possível recuperar sua sessão. Confira a conexão ou entre novamente.");
+    } finally {loginButton.disabled = false;}
+  }
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event === "SIGNED_OUT") {showLocked();status("Você saiu do caderninho.");}
+    else if(event === "SIGNED_IN" && member && session?.user?.id !== member.user_id) {
+      showLocked();
+      setTimeout(()=>{void restoreSession();},0);
+    }
+  });
+  showPageInfo();
+  void restoreSession();
 })();
