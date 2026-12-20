@@ -99,7 +99,9 @@ $("open-letter").addEventListener("click", ()=>{
   later(()=>{showScene("cat-surprise","cat-title");burst($("cat-title"),22);},reduced.matches?10:1750);
 });
 $("cat-continue").addEventListener("click",()=>{renderQuestion(0,false);showScene("quiz","quiz-title");});
-$("unlock").addEventListener("click",()=>{showScene("album","album-title");burst($("album-title"),24);updateClock();});
+function abrirAlbum(){showScene("album","album-title");burst($("album-title"),24);updateClock();}
+$("unlock").addEventListener("click",abrirAlbum);
+$("skip-quiz").addEventListener("click",abrirAlbum);
 $("join-hearts").addEventListener("click",()=>{
   const button=$("join-hearts"), joined=button.getAttribute("aria-pressed")==="true";
   button.setAttribute("aria-pressed",String(!joined));
