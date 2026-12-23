@@ -13,10 +13,13 @@
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/config.js" defer></script>
   <script src="assets/script.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="assets/bilhetes.js" defer></script>
 </head>
 <body>
   <div class="effects" id="effects" aria-hidden="true"></div>
   <main>
+    <div id="story-screen">
     <section class="intro" id="inicio" aria-labelledby="intro-title">
       <div class="intro-paper">
         <span class="ribbon" aria-hidden="true"></span>
@@ -26,8 +29,8 @@
         <p class="hand date-note">17 de outubro de 2026</p>
         <h1 id="intro-title">Para Neonio,<br><em>com amor.</em></h1>
         <nav class="intro-shortcuts" aria-label="Acesso direto ao caderninho e às fotos">
-          <a class="shortcut shortcut-notes" href="caderninho.html#bilhetes"><span aria-hidden="true">💌</span> Bilhetes</a>
-          <a class="shortcut shortcut-moments" href="caderninho.html#momentos"><span aria-hidden="true">📷</span> Momentos</a>
+          <button type="button" class="shortcut shortcut-notes" data-open-shared="bilhetes"><span aria-hidden="true">💌</span> Bilhetes</button>
+          <button type="button" class="shortcut shortcut-moments" data-open-shared="momentos"><span aria-hidden="true">📷</span> Momentos</button>
         </nav>
         <div class="envelope-stage">
           <span class="doodle star-doodle" aria-hidden="true">✦</span>
@@ -93,7 +96,7 @@
       <header class="album-header">
         <a class="brand" href="#cantinho" aria-label="Theo e Neonio">T <span>♥</span> N</a>
         <nav aria-label="Páginas do álbum">
-          <a href="#cantinho">Nós</a><a href="#tempo">Tempo</a><a href="#patinhas">Pets</a><a href="#jogo">Jogo</a><a href="caderninho.html#momentos">Momentos</a><a href="caderninho.html#bilhetes">Bilhetes</a><a href="#poema">Poema</a>
+          <a href="#cantinho">Nós</a><a href="#tempo">Tempo</a><a href="#patinhas">Pets</a><a href="#jogo">Jogo</a><button type="button" data-open-shared="momentos">Momentos</button><button type="button" data-open-shared="bilhetes">Bilhetes</button><a href="#poema">Poema</a>
         </nav>
         <button id="petals" class="icon-button" title="Chuva de pétalas" aria-label="Fazer chover pétalas de rosas">❀</button>
       </header>
@@ -231,7 +234,127 @@
         <button class="restart" id="restart">↺ &nbsp; Reviver desde o começo</button>
       </section>
     </div>
+    </div>
+  <div id="shared-screen" class="shared-page shared-shell" hidden aria-label="Nosso cantinho">
+    <header class="shared-header">
+      <button type="button" class="shared-back" data-exit-shared>← Voltar</button>
+      <button type="button" class="brand" data-exit-shared aria-label="Voltar à tela anterior">T <span>♥</span> N</button>
+    </header>
+    <div class="shared-layout">
+      <div class="shared-heading">
+        <span class="hand ink">Theo &amp; Neonio ♡</span>
+        <h1>Nosso cantinho</h1>
+      </div>
+      <nav class="shared-tabs" aria-label="Seções do cantinho">
+        <button type="button" data-shared-tab="bilhetes" class="active" aria-pressed="true"><span aria-hidden="true">💌</span> Bilhetes</button>
+        <button type="button" data-shared-tab="momentos" aria-pressed="false"><span aria-hidden="true">📷</span> Momentos</button>
+      </nav>
+      <div id="shared-login-card" class="shared-login-card paper">
+          <div id="notes-locked" class="notebook-login">
+            <span class="notebook-envelope" aria-hidden="true">💌</span>
+            <h3>Entre na sua conta</h3>
+            <p class="notebook-help">Use sua conta pessoal para acessar os bilhetes e o álbum de fotos. A sessão ficará salva neste navegador até você sair.</p>
+            <form id="notes-login-form" class="notebook-form">
+              <label for="notes-email">E-mail</label>
+              <input id="notes-email" type="email" placeholder="Seu e-mail" required autocomplete="email">
+              <label for="notes-password">Senha</label>
+              <input id="notes-password" type="password" placeholder="Sua senha" required autocomplete="current-password">
+              <button id="notes-login" class="primary" type="submit">Abrir meu caderninho ♡</button>
+            </form>
+          </div>
+      </div>
+      <div id="shared-account" class="shared-account paper" hidden>
+            <div class="notebook-toolbar">
+              <p id="notes-identity" class="hand ink"></p>
+              <button id="notes-signout" type="button" class="notebook-link">Sair</button>
+            </div>
+      </div>
+      <div id="shared-status" class="shared-status">
+          <p id="notes-status" class="notebook-status" role="status" aria-live="polite"></p>
+      </div>
+      <section id="bilhetes" class="album-section notebook-section shared-panel" hidden aria-labelledby="notebook-title">
+        <div class="section-heading">
+          <p class="hand ink">Recadinhos para guardar</p>
+          <h2 id="notebook-title">Nosso caderninho de bilhetes</h2>
+          <div class="ornate-rule" aria-hidden="true">✧ ─── ♥ ─── ✧</div>
+        </div>
+        <div class="notebook paper">
+          <div class="notebook-binding" aria-hidden="true"></div>
+          <div id="notes-open" hidden>
+            <form id="notes-send-form" class="notebook-form">
+              <label for="notes-body">Seu bilhete</label>
+              <textarea id="notes-body" maxlength="2000" rows="4" placeholder="Escreva um recadinho..." required></textarea>
+              <div class="notebook-send">
+                <span id="notes-count">0 / 2000</span>
+                <button class="primary" id="notes-send" type="submit">Enviar bilhete ♥</button>
+              </div>
+            </form>
+            <div class="notebook-history-bar">
+              <h3>Bilhetes guardados</h3>
+              <button class="notebook-link" id="notes-refresh" type="button">↻ Atualizar</button>
+            </div>
+            <div id="notes-history" class="notebook-history" aria-label="Bilhetes recebidos e enviados"></div>
+            <div class="notebook-toolbar" style="margin-top:12px">
+              <button class="notebook-link" id="notes-prev" type="button" disabled>‹ Anterior</button>
+              <span id="notes-page-info" style="font-size:.72rem;text-align:center;color:#795167" aria-live="polite">Página 1 de 1</span>
+              <button class="notebook-link" id="notes-next" type="button" disabled>Próxima ›</button>
+            </div>
+            <p class="notebook-help" style="margin:9px 0 0;text-align:center">5 bilhetes por página. As páginas antigas ficam guardadas. ♡</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="momentos" class="album-section moments-section shared-panel" hidden aria-labelledby="moments-title">
+        <div class="section-heading">
+          <p class="hand ink">Pequenos registros de dias especiais</p>
+          <h2 id="moments-title">Nossos momentos</h2>
+          <div class="ornate-rule" aria-hidden="true">✧ ─── ♡ ─── ✧</div>
+        </div>
+        <div class="paper moments-paper">
+          <span class="tape blue-tape" aria-hidden="true"></span>
+          <div id="moments-locked" class="moments-locked">
+            <span class="moments-camera" aria-hidden="true">📷</span>
+            <h3>Nosso álbum de fotos</h3>
+            <p>Entre com a mesma conta do caderninho para ver e guardar as fotos compartilhadas.</p>
+            <p>Entre pela conta acima para continuar.</p>
+          </div>
+          <div id="moments-open" hidden>
+            <div class="moments-intro">
+              <h3 class="hand ink">Um álbum de Theo &amp; Neonio</h3>
+              <p>Escolha uma foto da galeria ou registre um momento com a câmera.</p>
+            </div>
+            <div class="moments-actions">
+              <button class="primary" id="moments-camera-btn" type="button">📷 Tirar foto</button>
+              <button class="secondary" id="moments-gallery-btn" type="button">▧ Da galeria</button>
+              <input id="moments-camera-input" type="file" accept="image/*" capture="environment" hidden>
+              <input id="moments-gallery-input" type="file" accept="image/*" hidden>
+            </div>
+            <p class="moments-help">As fotos ficam guardadas no álbum compartilhado. Use apenas imagens que vocês tenham autorização para compartilhar.</p>
+            <div class="moments-bar">
+              <h3>Fotografias</h3>
+              <button class="notebook-link" id="moments-refresh" type="button">↻ Atualizar</button>
+            </div>
+            <p id="moments-status" class="moments-status" role="status" aria-live="polite"></p>
+            <div id="moments-grid" class="moments-grid" aria-label="Fotos compartilhadas"></div>
+            <div class="moments-pages" id="moments-pages" hidden>
+              <button class="notebook-link" id="moments-prev" type="button" disabled>‹ Mais novas</button>
+              <span id="moments-page-info" aria-live="polite">Página 1</span>
+              <button class="notebook-link" id="moments-next" type="button" disabled>Mais antigas ›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <footer class="shared-footer hand">Theo &amp; Neonio ♡</footer>
+    </div>
+  </div>
   </main>
+  <dialog id="moments-modal" class="modal photo-modal" aria-label="Momento ampliado">
+    <button class="modal-close" data-close type="button" aria-label="Fechar fotografia">×</button>
+    <img id="moments-large" alt="Momento compartilhado ampliado">
+    <p class="hand" id="moments-caption"></p>
+  </dialog>
   <dialog id="photo-modal" class="modal photo-modal">
     <button class="modal-close" data-close aria-label="Fechar fotografia">×</button>
     <img id="large-photo" alt="Fotografia ampliada">
@@ -245,5 +368,83 @@
     <button class="primary" data-close>Guardar no coração</button>
   </dialog>
   <noscript><p>Ative o JavaScript para abrir a cartinha e brincar com o álbum.</p></noscript>
+<script>
+(() => {
+  "use strict";
+  const el=id=>document.getElementById(id);
+  const story=el("story-screen"), shared=el("shared-screen");
+  const notes=el("bilhetes"), moments=el("momentos"), authenticated=el("notes-open");
+  const sharedAccount=el("shared-account"), formCard=el("shared-login-card");
+  const tabs=Array.from(document.querySelectorAll("[data-shared-tab]"));
+  let current="bilhetes", previousScroll=0, previousTrigger=null;
+  const notify=()=>document.dispatchEvent(new Event("sharedviewchange"));
+
+  function updateView() {
+    const loggedIn=!authenticated.hidden;
+    notes.hidden=!loggedIn || current!=="bilhetes";
+    moments.hidden=!loggedIn || current!=="momentos";
+    formCard.hidden=loggedIn;
+    sharedAccount.hidden=!loggedIn;
+    el("shared-status").classList.toggle("is-signed-in",loggedIn);
+    for(const tab of tabs) {
+      const active=tab.dataset.sharedTab===current;
+      tab.classList.toggle("active",active);
+      tab.setAttribute("aria-pressed",String(active));
+    }
+  }
+
+  function scrollToTop() {
+    window.scrollTo({top:0,left:0,behavior:"instant"});
+  }
+
+  function showShared(which,trigger) {
+    if(which!=="bilhetes" && which!=="momentos") return;
+    if(shared.hidden) {
+      previousScroll=window.scrollY;
+      previousTrigger=trigger||document.activeElement;
+    }
+    current=which;
+    story.hidden=true;
+    shared.hidden=false;
+    updateView();
+    scrollToTop();
+    tabs.find(tab=>tab.dataset.sharedTab===current)?.focus({preventScroll:true});
+    notify();
+  }
+
+  function switchTab(which) {
+    if(shared.hidden || (which!=="bilhetes" && which!=="momentos") || which===current) return;
+    current=which;
+    updateView();
+    scrollToTop();
+    notify();
+  }
+
+  function closeShared() {
+    if(shared.hidden) return;
+    const photo=el("moments-modal");
+    if(photo.open) {
+      if(typeof photo.close==="function") photo.close();
+      else {photo.removeAttribute("open");photo.dispatchEvent(new Event("close"));}
+    }
+    shared.hidden=true;
+    story.hidden=false;
+    previousTrigger?.focus({preventScroll:true});
+    window.scrollTo({top:previousScroll,left:0,behavior:"instant"});
+    previousTrigger=null;
+    notify();
+  }
+
+  for(const trigger of document.querySelectorAll("[data-open-shared]")) {
+    trigger.addEventListener("click",()=>showShared(trigger.dataset.openShared,trigger));
+  }
+  for(const tab of tabs) tab.addEventListener("click",()=>switchTab(tab.dataset.sharedTab));
+  for(const back of document.querySelectorAll("[data-exit-shared]")) back.addEventListener("click",closeShared);
+  // Keep the user's selected tab when login completes or the account is signed out.
+  new MutationObserver(()=>{updateView();if(!shared.hidden)notify();})
+    .observe(authenticated,{attributes:true,attributeFilter:["hidden"]});
+  updateView();
+})();
+</script>
 </body>
 </html>
