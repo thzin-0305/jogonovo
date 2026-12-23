@@ -303,7 +303,7 @@ body{background-color:#f4c7c8}
   font-weight:600;font-size:.81rem;text-align:center;
 }
 .intro-shortcuts .shortcut-moments{background:linear-gradient(#fcfaff,#dce5f0);border-color:#91a9bf;color:#4c5c87}
-.intro-shortcuts .shortcut:focus-visible,.shared-tabs a:focus-visible,.shared-back:focus-visible{outline:3px solid #5989be;outline-offset:3px}
+.intro-shortcuts .shortcut:focus-visible,.shared-tabs button:focus-visible,.shared-back:focus-visible{outline:3px solid #5989be;outline-offset:3px}
 .intro-shortcuts .shortcut:hover{filter:brightness(1.05)}
 @media(max-width:375px){.intro-shortcuts{gap:7px}.intro-shortcuts .shortcut{font-size:.75rem;padding:8px 6px}.intro-paper .small-stamp{margin-top:16px}}
 
@@ -325,16 +325,16 @@ body{background-color:#f4c7c8}
   margin:0 auto 20px;padding:6px;border:1px solid #c89ba3;background:#f4dce0;border-radius:6px;
   box-shadow:0 2px 8px #74374612;
 }
-.shared-tabs a{
+.shared-tabs button{
   display:flex;align-items:center;justify-content:center;gap:8px;
   padding:11px 6px;min-height:46px;border-radius:4px;color:#865066;
   font-size:.91rem;font-weight:600;text-align:center;text-decoration:none;
 }
-.shared-tabs a.active{
+.shared-tabs button.active{
   background:linear-gradient(#fffaf0,#f9ebe3);color:#8d2946;border:1px solid #cda8a4;
   box-shadow:0 2px 4px #8553631b;
 }
-.shared-tabs a:hover{background:#fff9eea0}
+.shared-tabs button:hover{background:#fff9eea0}
 .shared-login-card{width:min(100%,450px);margin:0 auto;padding:22px clamp(16px,5vw,30px)}
 .shared-login-card .notebook-login{max-width:380px}
 .shared-account{width:min(100%,660px);margin:0 auto 6px;padding:10px 16px}
@@ -353,3 +353,26 @@ body{background-color:#f4c7c8}
 .shared-page .shared-panel .section-heading .hand{font-size:1.13rem}
 .shared-page .notebook{margin-inline:auto;max-width:660px}
 .shared-footer{font-size:1.11rem;text-align:center;color:#9b6578;margin:24px 0 0}
+
+
+/* Tela interna: mantém todas as fases da carta no mesmo documento. */
+#shared-screen.shared-shell{
+  min-height:100vh;
+  min-height:100svh;
+  padding-bottom:26px;
+  background:
+    radial-gradient(ellipse at 95% 2%,#edbec5aa,transparent 25%),
+    radial-gradient(ellipse at 1% 45%,#e9c9a3aa,transparent 32%),
+    repeating-linear-gradient(0deg,#8b63440a 0 1px,transparent 1px 5px),
+    #f2dfcc;
+}
+#shared-screen .shared-back{padding:0 4px 0 0}
+#shared-screen .brand{font-size:1.35rem;min-height:40px}
+.shared-tabs button{border:1px solid transparent;font:inherit;font-weight:600;font-size:.91rem}
+.album-header nav button[data-open-shared]{
+  display:flex;align-items:center;min-height:44px;padding:0 3px;
+  font-size:.76rem;color:#7e3e53;line-height:normal;white-space:nowrap;
+}
+.album-header nav button[data-open-shared]:hover{color:#a72750;text-decoration:underline}
+@media(min-width:700px){.album-header nav button[data-open-shared]{font-size:.88rem}}
+@media(max-width:540px){.album-header nav button[data-open-shared]{font-size:.7rem;min-height:34px;padding:3px 2px}}
