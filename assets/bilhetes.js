@@ -5,6 +5,8 @@
   const URL = "https://qojxuywittbcvxydrcnl.supabase.co";
   const KEY = "sb_publishable_2mkgxXcdYTeLihYVfsmfIg_JLyoqG09";
   const el = id => document.getElementById(id);
+  const inNotesView = () => !el("shared-screen").hidden && !el("bilhetes").hidden;
+  const inMomentsView = () => !el("shared-screen").hidden && !el("momentos").hidden;
   const status = message => { el("notes-status").textContent = message; };
   const locked = el("notes-locked"), open = el("notes-open"), history = el("notes-history");
   const loginForm = el("notes-login-form"), sendForm = el("notes-send-form");
@@ -74,10 +76,10 @@
     momentsButtons();
     clearInterval(momentsTimer);
     momentsTimer = setInterval(() => {
-      if(!document.hidden && momentsVisible && !el("album").hidden &&
+      if(!document.hidden && momentsVisible && inMomentsView() &&
         momentsPage === 0 && !momentsUploading && !momentsModal.open) void loadMoments();
     },15000);
-    if(momentsVisible && !el("album").hidden) void loadMoments(true);
+    if(momentsVisible && inMomentsView()) void loadMoments(true);
     else momentsNote("Abra a seção para carregar as fotos.");
   }
   function renderMoments(rows) {
@@ -238,13 +240,13 @@
   if("IntersectionObserver" in window) {
     new IntersectionObserver(entries=>{
       momentsVisible = entries.some(entry=>entry.isIntersecting);
-      if(momentsVisible && member && !momentsUploading && !momentsModal.open) void loadMoments();
+      if(inMomentsView() && momentsVisible && member && !momentsUploading && !momentsModal.open) void loadMoments();
     },{rootMargin:"200px"}).observe(el("momentos"));
   } else {
     momentsVisible = true;
   }
   document.addEventListener("visibilitychange",()=>{
-    if(!document.hidden && member && momentsVisible && !momentsUploading && !momentsModal.open) void loadMoments();
+    if(!document.hidden && inMomentsView() && member && momentsVisible && !momentsUploading && !momentsModal.open) void loadMoments();
   });
 
   const showLocked = () => {
@@ -384,8 +386,8 @@
     el("notes-identity").textContent = "Olá, " + member.display_name + "! ♡";
     status("Conectado. Os bilhetes são atualizados a cada 5 segundos.");
     if(timer !== null) clearInterval(timer);
-    timer = setInterval(() => {if(!document.hidden && !document.getElementById("album").hidden) loadNotes();},5000);
-    await loadNotes();
+    timer = setInterval(() => {if(!document.hidden && inNotesView()) loadNotes();},5000);
+    if(inNotesView()) await loadNotes();
   }
   field.addEventListener("input",()=>{el("notes-count").textContent = field.value.length + " / 2000";});
   if(!window.supabase || typeof window.supabase.createClient !== "function") {
@@ -444,7 +446,13 @@
     try {await client.auth.signOut({scope:"local"});}
     finally {showLocked();loginButton.disabled = false;status("Você saiu do caderninho.");}
   });
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden && member)loadNotes();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden && member && inNotesView())loadNotes();});
+  // The letter and the private area are now screens in one document.
+  document.addEventListener("sharedviewchange",()=>{
+    if(!member || document.hidden) return;
+    if(inNotesView()) void loadNotes();
+    if(inMomentsView() && !momentsUploading && !momentsModal.open) void loadMoments();
+  });
   // O Supabase guarda tokens da sessão no navegador, nunca a senha em texto.
   // Valide a sessão no servidor e confirme a associação à lista dos dois membros.
   async function restoreSession() {
