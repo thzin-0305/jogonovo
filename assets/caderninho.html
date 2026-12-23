@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#70192b">
+  <meta name="description" content="Caderninho de bilhetes e álbum de momentos compartilhados.">
+  <title>Bilhetes &amp; Momentos — Theo e Neonio</title>
+  <link rel="icon" href="assets/coracao.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="assets/bilhetes.js" defer></script>
+</head>
+<body class="shared-page">
+  <main id="album" class="shared-shell">
+    <header class="shared-header">
+      <a class="shared-back" href="index.html">← Voltar à carta</a>
+      <a class="brand" href="index.html" aria-label="Voltar à página inicial">T <span>♥</span> N</a>
+    </header>
+    <div class="shared-layout">
+      <div class="shared-heading">
+        <span class="hand ink">Theo &amp; Neonio ♡</span>
+        <h1>Nosso cantinho</h1>
+      </div>
+      <nav class="shared-tabs" aria-label="Seções do cantinho">
+        <a href="#bilhetes" class="active" aria-current="page"><span aria-hidden="true">💌</span> Bilhetes</a>
+        <a href="#momentos"><span aria-hidden="true">📷</span> Momentos</a>
+      </nav>
+      <div id="shared-login-card" class="shared-login-card paper">
+          <div id="notes-locked" class="notebook-login">
+            <span class="notebook-envelope" aria-hidden="true">💌</span>
+            <h3>Entre na sua conta</h3>
+            <p class="notebook-help">Use sua conta pessoal para acessar os bilhetes e o álbum de fotos. A sessão ficará salva neste navegador até você sair.</p>
+            <form id="notes-login-form" class="notebook-form">
+              <label for="notes-email">E-mail</label>
+              <input id="notes-email" type="email" placeholder="Seu e-mail" required autocomplete="email">
+              <label for="notes-password">Senha</label>
+              <input id="notes-password" type="password" placeholder="Sua senha" required autocomplete="current-password">
+              <button id="notes-login" class="primary" type="submit">Abrir meu caderninho ♡</button>
+            </form>
+          </div>
+      </div>
+      <div id="shared-account" class="shared-account paper" hidden>
+            <div class="notebook-toolbar">
+              <p id="notes-identity" class="hand ink"></p>
+              <button id="notes-signout" type="button" class="notebook-link">Sair</button>
+            </div>
+      </div>
+      <div id="shared-status" class="shared-status">
+          <p id="notes-status" class="notebook-status" role="status" aria-live="polite"></p>
+      </div>
+      <section id="bilhetes" class="album-section notebook-section shared-panel" hidden aria-labelledby="notebook-title">
+        <div class="section-heading">
+          <p class="hand ink">Recadinhos para guardar</p>
+          <h2 id="notebook-title">Nosso caderninho de bilhetes</h2>
+          <div class="ornate-rule" aria-hidden="true">✧ ─── ♥ ─── ✧</div>
+        </div>
+        <div class="notebook paper">
+          <div class="notebook-binding" aria-hidden="true"></div>
+          <div id="notes-open" hidden>
+            <form id="notes-send-form" class="notebook-form">
+              <label for="notes-body">Seu bilhete</label>
+              <textarea id="notes-body" maxlength="2000" rows="4" placeholder="Escreva um recadinho..." required></textarea>
+              <div class="notebook-send">
+                <span id="notes-count">0 / 2000</span>
+                <button class="primary" id="notes-send" type="submit">Enviar bilhete ♥</button>
+              </div>
+            </form>
+            <div class="notebook-history-bar">
+              <h3>Bilhetes guardados</h3>
+              <button class="notebook-link" id="notes-refresh" type="button">↻ Atualizar</button>
+            </div>
+            <div id="notes-history" class="notebook-history" aria-label="Bilhetes recebidos e enviados"></div>
+            <div class="notebook-toolbar" style="margin-top:12px">
+              <button class="notebook-link" id="notes-prev" type="button" disabled>‹ Anterior</button>
+              <span id="notes-page-info" style="font-size:.72rem;text-align:center;color:#795167" aria-live="polite">Página 1 de 1</span>
+              <button class="notebook-link" id="notes-next" type="button" disabled>Próxima ›</button>
+            </div>
+            <p class="notebook-help" style="margin:9px 0 0;text-align:center">5 bilhetes por página. As páginas antigas ficam guardadas. ♡</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="momentos" class="album-section moments-section shared-panel" hidden aria-labelledby="moments-title">
+        <div class="section-heading">
+          <p class="hand ink">Pequenos registros de dias especiais</p>
+          <h2 id="moments-title">Nossos momentos</h2>
+          <div class="ornate-rule" aria-hidden="true">✧ ─── ♡ ─── ✧</div>
+        </div>
+        <div class="paper moments-paper">
+          <span class="tape blue-tape" aria-hidden="true"></span>
+          <div id="moments-locked" class="moments-locked">
+            <span class="moments-camera" aria-hidden="true">📷</span>
+            <h3>Nosso álbum de fotos</h3>
+            <p>Entre com a mesma conta do caderninho para ver e guardar as fotos compartilhadas.</p>
+            <a class="primary moments-login-link" href="#bilhetes">Entrar no caderninho ♡</a>
+          </div>
+          <div id="moments-open" hidden>
+            <div class="moments-intro">
+              <h3 class="hand ink">Um álbum de Theo &amp; Neonio</h3>
+              <p>Escolha uma foto da galeria ou registre um momento com a câmera.</p>
+            </div>
+            <div class="moments-actions">
+              <button class="primary" id="moments-camera-btn" type="button">📷 Tirar foto</button>
+              <button class="secondary" id="moments-gallery-btn" type="button">▧ Da galeria</button>
+              <input id="moments-camera-input" type="file" accept="image/*" capture="environment" hidden>
+              <input id="moments-gallery-input" type="file" accept="image/*" hidden>
+            </div>
+            <p class="moments-help">As fotos ficam guardadas no álbum compartilhado. Use apenas imagens que vocês tenham autorização para compartilhar.</p>
+            <div class="moments-bar">
+              <h3>Fotografias</h3>
+              <button class="notebook-link" id="moments-refresh" type="button">↻ Atualizar</button>
+            </div>
+            <p id="moments-status" class="moments-status" role="status" aria-live="polite"></p>
+            <div id="moments-grid" class="moments-grid" aria-label="Fotos compartilhadas"></div>
+            <div class="moments-pages" id="moments-pages" hidden>
+              <button class="notebook-link" id="moments-prev" type="button" disabled>‹ Mais novas</button>
+              <span id="moments-page-info" aria-live="polite">Página 1</span>
+              <button class="notebook-link" id="moments-next" type="button" disabled>Mais antigas ›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <footer class="shared-footer hand">Theo &amp; Neonio ♡</footer>
+    </div>
+  </main>
+  <dialog id="moments-modal" class="modal photo-modal" aria-label="Momento ampliado">
+    <button class="modal-close" data-close type="button" aria-label="Fechar fotografia">×</button>
+    <img id="moments-large" alt="Momento compartilhado ampliado">
+    <p class="hand" id="moments-caption"></p>
+  </dialog>
+
+  <noscript><p>Ative o JavaScript para abrir o caderninho.</p></noscript>
+
+<script>
+(() => {
+  "use strict";
+  const el = id => document.getElementById(id);
+  const tabs = Array.from(document.querySelectorAll(".shared-tabs a"));
+  const notes = el("bilhetes"), moments = el("momentos");
+  const authenticated = el("notes-open"), sharedAccount = el("shared-account");
+  const formCard = el("shared-login-card"), statusCard = el("shared-status");
+  let current = "bilhetes";
+
+  function updateView() {
+    const loggedIn = !authenticated.hidden;
+    current = location.hash === "#momentos" ? "momentos" : "bilhetes";
+    notes.hidden = !loggedIn || current !== "bilhetes";
+    moments.hidden = !loggedIn || current !== "momentos";
+    formCard.hidden = loggedIn;
+    sharedAccount.hidden = !loggedIn;
+    statusCard.classList.toggle("is-signed-in", loggedIn);
+    for (const tab of tabs) {
+      const active = tab.getAttribute("href") === "#" + current;
+      tab.classList.toggle("active",active);
+      if(active) tab.setAttribute("aria-current","page");
+      else tab.removeAttribute("aria-current");
+    }
+    document.title = (current === "momentos" ? "Momentos" : "Bilhetes") + " — Theo e Neonio";
+  }
+
+  const observer = new MutationObserver(updateView);
+  observer.observe(authenticated,{attributes:true,attributeFilter:["hidden"]});
+  // Hash navigation supports direct links, refresh, and the browser Back button.
+  window.addEventListener("hashchange",() => {
+    closePhoto();
+    updateView();
+    window.scrollTo({top:0,behavior:"instant"});
+  });
+  // Prevent the browser scrolling to a section anchor before our view switches.
+  for(const tab of tabs) tab.addEventListener("click",event => {
+    if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const hash=tab.getAttribute("href");
+    if(location.hash !== hash) {
+      history.pushState(null,"",hash);
+      updateView();
+      window.scrollTo({top:0,behavior:"instant"});
+    }
+  });
+  const photo=el("moments-modal");
+  function closePhoto() {
+    if(!photo.open) return;
+    if(typeof photo.close==="function") photo.close();
+    else {
+      photo.removeAttribute("open");
+      photo.dispatchEvent(new Event("close"));
+    }
+  }
+  photo.querySelector("[data-close]").addEventListener("click",closePhoto);
+  photo.addEventListener("click",event=>{
+    if(event.target!==photo) return;
+    const rect=photo.getBoundingClientRect();
+    if(event.clientX<rect.left || event.clientX>rect.right ||
+       event.clientY<rect.top || event.clientY>rect.bottom) closePhoto();
+  });
+  // A tab click created via pushState does not fire hashchange itself.
+  window.addEventListener("popstate",()=>{closePhoto();updateView();window.scrollTo({top:0,behavior:"instant"});});
+  updateView();
+})();
+</script>
+
+</body>
+</html>
