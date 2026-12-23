@@ -22,6 +22,231 @@
     next.style.opacity = next.disabled ? ".45" : "1";
     pageInfo.title = total + " bilhete(s) guardado(s)";
   }
+  // Álbum de fotos: mesma sessão de autenticação, bucket privado.
+  const momentsBucket = "caderninho-momentos";
+  const momentsLocked = el("moments-locked"), momentsOpen = el("moments-open");
+  const momentsGrid = el("moments-grid"), momentsStatus = el("moments-status");
+  const cameraButton = el("moments-camera-btn"), galleryButton = el("moments-gallery-btn");
+  const cameraInput = el("moments-camera-input"), galleryInput = el("moments-gallery-input");
+  const momentsModal = el("moments-modal"), momentsLarge = el("moments-large");
+  const momentsPrev = el("moments-prev"), momentsNext = el("moments-next");
+  const MOMENTS_PAGE_SIZE = 12;
+  let momentsPage = 0, momentsHasNext = false, momentsLoading = false, momentsUploading = false;
+  let momentsPending = false, momentsVisible = false, momentsTimer = null, momentsTrigger = null;
+  let momentUrls = new Map();
+  const momentsNote = message => { momentsStatus.textContent = message; };
+  const momentsActive = token => token === generation && !!member;
+  function momentsButtons() {
+    cameraButton.disabled = momentsUploading || !member;
+    galleryButton.disabled = momentsUploading || !member;
+    el("moments-refresh").disabled = momentsLoading || momentsUploading || !member;
+    momentsPrev.disabled = momentsLoading || momentsUploading || momentsPage === 0;
+    momentsNext.disabled = momentsLoading || momentsUploading || !momentsHasNext;
+    el("moments-pages").hidden = !momentsPage && !momentsHasNext;
+    el("moments-page-info").textContent = "Página " + (momentsPage + 1);
+  }
+  function closeMoment() {
+    if(momentsModal.open) {
+      if(typeof momentsModal.close === "function") momentsModal.close();
+      else momentsModal.removeAttribute("open");
+    }
+    momentsLarge.removeAttribute("src");
+    momentsTrigger = null;
+  }
+  function clearMomentUrls() {
+    closeMoment();
+    momentsGrid.replaceChildren();
+    for(const url of momentUrls.values()) window.URL.revokeObjectURL(url);
+    momentUrls.clear();
+  }
+  function lockMoments() {
+    clearInterval(momentsTimer); momentsTimer = null;
+    momentsPage = 0; momentsHasNext = false; momentsLoading = false;
+    momentsUploading = false; momentsPending = false;
+    momentsOpen.hidden = true; momentsLocked.hidden = false;
+    cameraInput.value = ""; galleryInput.value = "";
+    clearMomentUrls();
+    momentsNote(""); momentsButtons();
+  }
+  function unlockMoments() {
+    momentsLocked.hidden = true; momentsOpen.hidden = false;
+    momentsPage = 0;
+    momentsButtons();
+    clearInterval(momentsTimer);
+    momentsTimer = setInterval(() => {
+      if(!document.hidden && momentsVisible && !el("album").hidden &&
+        momentsPage === 0 && !momentsUploading && !momentsModal.open) void loadMoments();
+    },15000);
+    if(momentsVisible && !el("album").hidden) void loadMoments(true);
+    else momentsNote("Abra a seção para carregar as fotos.");
+  }
+  function renderMoments(rows) {
+    if(!rows.length) {
+      momentsGrid.replaceChildren(text("p","moments-empty","Ainda não há fotos nesta página. Adicione o primeiro momento! ♡"));
+      return;
+    }
+    const cards = rows.map(row => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "moment-card";
+      btn.setAttribute("aria-label","Ampliar momento");
+      const img = document.createElement("img");
+      img.alt = "Fotografia compartilhada"; img.loading = "lazy"; img.decoding = "async";
+      img.src = momentUrls.get(row.name);
+      const date = new Date(row.created_at);
+      const validDate = Number.isFinite(date.getTime());
+      const label = validDate ? date.toLocaleDateString("pt-BR") : "Momento guardado";
+      const dateNode = text("time","",label);
+      if(validDate) dateNode.dateTime = date.toISOString();
+      btn.append(img,dateNode);
+      btn.addEventListener("click",() => {
+        if(!member || !momentUrls.has(row.name)) return;
+        momentsTrigger = btn;
+        momentsLarge.src = momentUrls.get(row.name);
+        el("moments-caption").textContent = label;
+        if(typeof momentsModal.showModal === "function") momentsModal.showModal();
+        else momentsModal.setAttribute("open","");
+        momentsModal.querySelector(".modal-close").focus();
+      });
+      return btn;
+    });
+    momentsGrid.replaceChildren(...cards);
+  }
+  momentsModal.addEventListener("close",() => {
+    momentsLarge.removeAttribute("src");
+    momentsTrigger?.focus({preventScroll:true});
+    momentsTrigger = null;
+  });
+
+  async function loadMoments(manual = false) {
+    if(!member) return;
+    if(momentsLoading) { momentsPending = true; return; }
+    const token = generation, pageAtStart = momentsPage;
+    momentsLoading = true; momentsButtons();
+    if(manual || !momentsGrid.children.length) momentsNote("Carregando fotos...");
+    const downloads = new Map();
+    try {
+      // Os arquivos têm nomes aleatórios e ficam na raiz do bucket.
+      const {data,error} = await client.storage.from(momentsBucket).list("", {
+        limit: MOMENTS_PAGE_SIZE + 1, offset: pageAtStart * MOMENTS_PAGE_SIZE,
+        sortBy: {column:"created_at",order:"desc"}
+      });
+      if(!momentsActive(token)) return;
+      if(error) throw error;
+      const files = (data || []).filter(item => item.id && /\.jpg$/i.test(item.name));
+      const rows = files.slice(0,MOMENTS_PAGE_SIZE);
+      const same = rows.length === momentUrls.size && rows.every(row => momentUrls.has(row.name));
+      if(!same || !momentsGrid.children.length) {
+        const missing = rows.filter(row => !momentUrls.has(row.name));
+        // Baixa com a sessão autenticada; não há URLs públicas nem links assinados.
+        for(let i=0;i<missing.length;i+=3) {
+          await Promise.allSettled(missing.slice(i,i+3).map(async row => {
+            const {data:blob,error:failure} = await client.storage.from(momentsBucket).download(row.name);
+            if(!momentsActive(token)) return;
+            if(failure || !blob) return;
+            downloads.set(row.name,window.URL.createObjectURL(blob));
+          }));
+          if(!momentsActive(token)) return;
+        }
+        const loaded = new Map();
+        for(const row of rows) {
+          const url = momentUrls.get(row.name) || downloads.get(row.name);
+          if(url) {loaded.set(row.name,url);downloads.delete(row.name);}
+        }
+        closeMoment();
+        for(const [name,url] of momentUrls) if(!loaded.has(name)) window.URL.revokeObjectURL(url);
+        momentUrls = loaded;
+        renderMoments(rows.filter(row => momentUrls.has(row.name)));
+      }
+      momentsHasNext = files.length > MOMENTS_PAGE_SIZE;
+      if(rows.length > momentUrls.size) momentsNote("Algumas fotos não carregaram. Toque em Atualizar para tentar novamente.");
+      else if(manual) momentsNote("Álbum atualizado.");
+      else momentsNote("");
+    } catch {
+      if(momentsActive(token)) momentsNote("Não foi possível abrir o álbum. Confira a conexão e o bucket privado no Supabase.");
+    } finally {
+      for(const url of downloads.values()) window.URL.revokeObjectURL(url);
+      if(momentsActive(token)) {
+        momentsLoading = false; momentsButtons();
+        if(momentsPending) {momentsPending = false;void loadMoments();}
+      }
+    }
+  }
+  async function toJpeg(file) {
+    if(!file || !["image/jpeg","image/png","image/webp","image/heic","image/heif"].includes(file.type.toLowerCase()))
+      throw new Error("Escolha uma fotografia JPEG, PNG ou WebP.");
+    if(file.size > 25 * 1024 * 1024) throw new Error("A foto original ultrapassa 25 MB.");
+    const objectUrl = window.URL.createObjectURL(file);
+    let image;
+    try {
+      image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+      if(!image.naturalWidth || !image.naturalHeight) throw new Error("Foto inválida.");
+      const scale = Math.min(1,1600 / Math.max(image.naturalWidth,image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1,Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1,Math.round(image.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if(!ctx) throw new Error("Não foi possível processar a foto.");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.84));
+      if(!blob || blob.size > 5 * 1024 * 1024) throw new Error("Não foi possível reduzir o tamanho da foto.");
+      return blob;
+    } finally {
+      window.URL.revokeObjectURL(objectUrl);
+    }
+  }
+  async function uploadMoment(file) {
+    if(!member || momentsUploading || !file) return;
+    const token = generation;
+    momentsUploading = true; momentsButtons();
+    momentsNote("Preparando a fotografia...");
+    try {
+      let blob;
+      try {blob = await toJpeg(file);}
+      catch(err) {if(momentsActive(token)) momentsNote("Não foi possível preparar a foto. Tente uma imagem JPEG, PNG ou WebP de até 25 MB."); return;}
+      if(!momentsActive(token)) return;
+      momentsNote("Guardando a fotografia...");
+      const filename = crypto.randomUUID() + ".jpg";
+      const {error} = await client.storage.from(momentsBucket).upload(filename,blob,{
+        contentType:"image/jpeg",upsert:false,cacheControl:"0"
+      });
+      if(!momentsActive(token)) return;
+      if(error) throw error;
+      // Volta à página mais recente sem apagar as demais fotos.
+      while(momentsLoading && momentsActive(token)) await new Promise(r=>setTimeout(r,80));
+      if(!momentsActive(token)) return;
+      momentsPage = 0;
+      await loadMoments();
+      if(momentsActive(token)) momentsNote("Foto guardada no álbum! ♡");
+    } catch {
+      if(momentsActive(token)) momentsNote("Não foi possível enviar a foto. Confira a conexão e as permissões do Supabase.");
+    } finally {
+      if(momentsActive(token)) {momentsUploading = false;momentsButtons();}
+    }
+  }
+  cameraButton.addEventListener("click",()=>cameraInput.click());
+  galleryButton.addEventListener("click",()=>galleryInput.click());
+  for(const input of [cameraInput,galleryInput]) input.addEventListener("change",() => {
+    const file = input.files?.[0]; input.value = "";
+    if(file) void uploadMoment(file);
+  });
+  el("moments-refresh").addEventListener("click",()=>loadMoments(true));
+  momentsPrev.addEventListener("click",()=>{if(momentsPage>0 && !momentsLoading){momentsPage--;void loadMoments(true);}});
+  momentsNext.addEventListener("click",()=>{if(momentsHasNext && !momentsLoading){momentsPage++;void loadMoments(true);}});
+  if("IntersectionObserver" in window) {
+    new IntersectionObserver(entries=>{
+      momentsVisible = entries.some(entry=>entry.isIntersecting);
+      if(momentsVisible && member && !momentsUploading && !momentsModal.open) void loadMoments();
+    },{rootMargin:"200px"}).observe(el("momentos"));
+  } else {
+    momentsVisible = true;
+  }
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden && member && momentsVisible && !momentsUploading && !momentsModal.open) void loadMoments();
+  });
+
   const showLocked = () => {
     generation++;
     member = null; reading = false;
@@ -31,6 +256,7 @@
     timer = null;
     open.hidden = true; locked.hidden = false;
     history.replaceChildren();
+    lockMoments();
     field.value = ""; el("notes-count").textContent = "0 / 2000";
   };
   const busy = (button, value, normal, loading) => {
@@ -140,6 +366,7 @@
   prev.addEventListener("click",()=>navigatePage(page - 1));
   next.addEventListener("click",()=>navigatePage(page + 1));
   async function showAccount(user) {
+    showLocked();
     const token = ++generation;
     const {data,error} = await client.from("caderninho_membros")
       .select("user_id,display_name").eq("user_id",user.id).maybeSingle();
@@ -153,6 +380,7 @@
     member = data; page = 1; totalPages = 1; followLatest = true; pendingLoad = false; reading = false; navigation++;
     locked.hidden = true; open.hidden = false;
     showPageInfo();
+    unlockMoments();
     el("notes-identity").textContent = "Olá, " + member.display_name + "! ♡";
     status("Conectado. Os bilhetes são atualizados a cada 5 segundos.");
     if(timer !== null) clearInterval(timer);
