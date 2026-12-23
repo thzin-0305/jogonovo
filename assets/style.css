@@ -249,3 +249,44 @@ body{background-color:#f4c7c8}
 .note-empty{text-align:center;font-family:var(--hand);font-size:1.4rem;color:var(--wine);padding:20px 6px}
 .album-header nav{flex-wrap:wrap;gap:1px clamp(3px,1.3vw,12px)}
 @media(max-width:390px){.album-header nav a{font-size:.63rem;min-height:31px}.album-header nav{max-width:220px}.notebook{padding-left:23px}.notebook-send .primary{font-size:.75rem;padding-inline:13px}}
+
+/* Signos e álbum compartilhado — scrapbook de Theo e Neonio */
+.facts .zodiac{display:inline-flex;align-items:center;justify-content:center;width:1.65em;height:1.65em;margin-right:.28em;border:1px solid #cca6b6;border-radius:50%;font-size:.85em;background:#f0d9ea;color:#82528f;vertical-align:middle}
+.facts .zodiac.taurus{background:#f7dce0;color:#a83f55;border-color:#e3aebb}
+.album-header nav{min-width:0;flex-wrap:wrap}
+@media(max-width:540px){
+  .album-header{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;padding:5px 10px}
+  .album-header .brand{grid-column:1;grid-row:1}
+  .album-header .icon-button{grid-column:3;grid-row:1;width:36px;height:36px;font-size:1.4rem}
+  .album-header nav{grid-column:1/-1;grid-row:2;max-width:none;justify-content:center;gap:0 7px}
+  .album-header nav a{min-height:34px;font-size:.7rem;padding:3px 2px}
+  .album-section{scroll-margin-top:112px}
+}
+.moments-section{background:radial-gradient(ellipse at 100% 0%,#e1d4ea66,transparent 50%),#fff7e8}
+.moments-paper{max-width:660px;margin:auto;padding:clamp(18px,5vw,35px);text-align:center}
+.moments-paper>.tape{top:-10px;background:repeating-linear-gradient(45deg,#829ebc90 0 4px,#d0deedb0 4px 8px)}
+.moments-locked{max-width:400px;margin:0 auto;padding:20px 0 8px}
+.moments-camera{display:block;font-size:2.8rem;margin:0 0 10px}
+.moments-locked p,.moments-intro p{font-size:.83rem;line-height:1.7;color:var(--muted);margin:12px 0 18px}
+.moments-login-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.moments-intro h3{font-size:1.8rem}
+.moments-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:400px;margin:0 auto}
+.moments-actions button{width:100%;min-height:46px;padding:8px 6px;font-size:.82rem;margin:0;white-space:normal}
+.moments-actions button:disabled{opacity:.55}
+.moments-help{font-size:.72rem;line-height:1.6;color:#82615e;margin:13px auto 19px;max-width:410px}
+.moments-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-top:1px dashed #ca9ba8;padding-top:12px;margin-bottom:8px}
+.moments-bar h3{font-size:1.3rem;color:var(--burgundy)}
+.moments-status{font-size:.78rem;color:#795167;line-height:1.55;margin:8px 0}
+.moments-status:empty{display:none}
+.moments-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;padding:8px 3px 14px;min-height:90px}
+.moments-empty{grid-column:1/-1;padding:22px 8px;font-size:.86rem;color:#815f66;line-height:1.7;border:1px dashed #d9b4b5;background:#fffbf380}
+.moment-card{position:relative;min-width:0;padding:6px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #e0c6b5;border-radius:2px;background:#fffaf0;box-shadow:1px 4px 7px #7b4a4826;transform:rotate(-1deg);text-align:center;transition:transform .2s}
+.moment-card:nth-child(even){transform:rotate(1deg)}
+.moment-card:hover,.moment-card:focus-visible{transform:rotate(0)}
+.moment-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#ead8cf}
+.moment-card time{font-size:.74rem;color:#935367;line-height:1.5}
+.moments-pages{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #d9afb6;gap:8px}
+.moments-pages button:disabled{opacity:.4}
+#moments-page-info{font-size:.72rem;color:#795167}
+@media(min-width:680px){.moments-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}}
+@media(prefers-reduced-motion:reduce){.moment-card{transition:none}}
