@@ -15,6 +15,120 @@
   <script src="assets/script.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/bilhetes.js" defer></script>
+  <style>
+    #cats-modal h2 { margin: 0 26px 15px; font-size: clamp(1.8rem, 6vw, 2.5rem); }
+    #cats-modal #cats-photo {
+      display: block; width: auto; height: auto; max-width: 100%;
+      max-height: 58vh; max-height: 58svh; object-fit: contain; margin: 0 auto;
+    }
+    #cats-status { margin: 10px auto; font-size: .8rem; color: #795167; overflow-wrap: anywhere; }
+    #cats-status:empty { display: none; }
+    #next-cat { display: block; margin: 14px auto 0; }
+    /* Gato surpresa: somente o emoji, logo abaixo dos corações. */
+    #open-cats {
+      display:grid; place-items:center; width:56px; height:56px;
+      margin:15px auto 0; padding:0; font-size:1.9rem; line-height:1;
+      border-radius:50%; border:1px solid #cfad9c;
+      background:linear-gradient(#fffaf4,#f5dfd2);
+      box-shadow:0 3px 7px #89534920;
+      transition:transform .2s,box-shadow .2s;
+    }
+    #open-cats:hover { transform:translateY(-3px); box-shadow:0 5px 9px #89534930; }
+    #open-cats:active { transform:scale(.93); }
+    #open-cats:focus-visible { outline:3px solid #9970c0; outline-offset:4px; }
+
+    /* Os dois corações permanecem visíveis até o instante do choque.
+       A cor muda durante a sobreposição, antes do coração roxo se expandir. */
+    #join-hearts .two-hearts { isolation:isolate; overflow:visible; }
+    #join-hearts .two-hearts .heart-shape { transition:none; transform-origin:center; }
+    #join-hearts .two-hearts .red-heart {
+      transform:translateX(-40px) rotate(-13deg); opacity:1; filter:none; z-index:1;
+    }
+    #join-hearts .two-hearts .blue-heart {
+      transform:translateX(40px) rotate(13deg); opacity:1; filter:none; z-index:2;
+    }
+    #join-hearts .two-hearts .purple-heart {
+      transform:scale(.72); opacity:0; z-index:3;
+    }
+    #join-hearts .two-hearts .merge-glow {
+      opacity:0; transform:translateY(3px) scale(.25); transition:none; z-index:5;
+      text-shadow:0 0 8px #f9d4ff;
+    }
+    #join-hearts .two-hearts::after {
+      content:""; position:absolute; top:46px; left:50%;
+      width:65px; height:65px; border:2px solid #b97cd4; border-radius:50%;
+      box-shadow:0 0 13px #deb0ed; opacity:0;
+      transform:translate(-50%,-50%) scale(.45);
+      pointer-events:none; z-index:4;
+    }
+    #join-hearts[aria-pressed="true"] .two-hearts .red-heart {
+      animation:heart-crash-red 1100ms linear both;
+    }
+    #join-hearts[aria-pressed="true"] .two-hearts .blue-heart {
+      animation:heart-crash-blue 1100ms linear both;
+    }
+    #join-hearts[aria-pressed="true"] .two-hearts .purple-heart {
+      animation:heart-fuse-purple 1100ms linear both;
+    }
+    #join-hearts[aria-pressed="true"] .two-hearts::after {
+      animation:heart-impact-ring 1100ms ease-out both;
+    }
+    #join-hearts[aria-pressed="true"] .two-hearts .merge-glow {
+      animation:heart-impact-spark 1100ms ease-out both;
+    }
+    @keyframes heart-crash-red {
+      0% { transform:translateX(-40px) rotate(-13deg); opacity:1; filter:hue-rotate(0deg); }
+      16% { transform:translateX(-57px) rotate(-22deg) scale(.96); opacity:1; filter:hue-rotate(0deg); animation-timing-function:cubic-bezier(.64,.01,.85,.58); }
+      46% { transform:translateX(-21px) rotate(8deg) scale(1.09,.94); opacity:1; filter:hue-rotate(0deg); }
+      54% { transform:translateX(-5px) rotate(0) scale(.82,1.12); opacity:1; filter:hue-rotate(-25deg); }
+      63% { transform:translateX(0) scale(1.02,.91); opacity:1; filter:hue-rotate(-67deg); }
+      72% { transform:translateX(0) scale(.98); opacity:1; filter:hue-rotate(-67deg); }
+      84%,100% { transform:translateX(0) scale(.98); opacity:0; filter:hue-rotate(-67deg); }
+    }
+    @keyframes heart-crash-blue {
+      0% { transform:translateX(40px) rotate(13deg); opacity:1; filter:hue-rotate(0deg); }
+      16% { transform:translateX(57px) rotate(22deg) scale(.96); opacity:1; filter:hue-rotate(0deg); animation-timing-function:cubic-bezier(.64,.01,.85,.58); }
+      46% { transform:translateX(21px) rotate(-8deg) scale(1.09,.94); opacity:1; filter:hue-rotate(0deg); }
+      54% { transform:translateX(5px) rotate(0) scale(.82,1.12); opacity:1; filter:hue-rotate(30deg); }
+      63% { transform:translateX(0) scale(1.02,.91); opacity:1; filter:hue-rotate(72deg); }
+      72% { transform:translateX(0) scale(.98); opacity:1; filter:hue-rotate(72deg); }
+      84%,100% { transform:translateX(0) scale(.98); opacity:0; filter:hue-rotate(72deg); }
+    }
+    @keyframes heart-fuse-purple {
+      0%,48% { transform:scale(.72); opacity:0; }
+      55% { transform:scale(.83,1.07); opacity:.18; }
+      63% { transform:scale(1.02,.91); opacity:.75; }
+      72% { transform:scale(1.38,1.13); opacity:1; }
+      86% { transform:scale(1.14,1.27); opacity:1; }
+      100% { transform:scale(1.28); opacity:1; }
+    }
+    @keyframes heart-impact-ring {
+      0%,47% { opacity:0; transform:translate(-50%,-50%) scale(.45); }
+      53% { opacity:.78; transform:translate(-50%,-50%) scale(.7); }
+      72% { opacity:.35; transform:translate(-50%,-50%) scale(1.55); }
+      100% { opacity:0; transform:translate(-50%,-50%) scale(2.05); }
+    }
+    @keyframes heart-impact-spark {
+      0%,48% { opacity:0; transform:translateY(3px) scale(.25); }
+      58% { opacity:1; transform:translateY(-9px) scale(1.35); }
+      80% { opacity:1; transform:translateY(-5px) scale(.89); }
+      100% { opacity:1; transform:translateY(-3px) scale(1); }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #open-cats { transition:none!important; }
+      #join-hearts[aria-pressed="true"] .two-hearts .red-heart,
+      #join-hearts[aria-pressed="true"] .two-hearts .blue-heart {
+        animation:none!important; opacity:0; transform:translateX(0);
+      }
+      #join-hearts[aria-pressed="true"] .two-hearts .purple-heart {
+        animation:none!important; opacity:1; transform:scale(1.28);
+      }
+      #join-hearts[aria-pressed="true"] .two-hearts::after,
+      #join-hearts[aria-pressed="true"] .two-hearts .merge-glow {
+        animation:none!important; opacity:0;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="effects" id="effects" aria-hidden="true"></div>
@@ -139,6 +253,7 @@
           <span class="two-hearts" aria-hidden="true"><span class="heart-shape red-heart"></span><span class="heart-shape blue-heart"></span><span class="heart-shape purple-heart"></span><span class="merge-glow">✧</span></span>
           <span class="hand" id="heart-caption">Toque para unir os corações.</span>
         </button>
+        <button type="button" id="open-cats" aria-label="Sortear um gatinho" aria-haspopup="dialog" title="Gatinhos surpresa"><span aria-hidden="true">🐱</span></button>
       </section>
 
       <section id="tempo" class="album-section time-section">
@@ -350,6 +465,13 @@
     </div>
   </div>
   </main>
+  <dialog id="cats-modal" class="modal photo-modal" aria-labelledby="cats-title">
+    <button class="modal-close" type="button" data-close aria-label="Fechar gatos">×</button>
+    <h2 id="cats-title">Gatinhos surpresa ♡</h2>
+    <img id="cats-photo" alt="Gatinho sorteado do álbum" hidden>
+    <p id="cats-status" role="status" aria-live="polite"></p>
+    <button class="primary" id="next-cat" type="button">🐾 Outro gato</button>
+  </dialog>
   <dialog id="moments-modal" class="modal photo-modal" aria-label="Momento ampliado">
     <button class="modal-close" data-close type="button" aria-label="Fechar fotografia">×</button>
     <img id="moments-large" alt="Momento compartilhado ampliado">
@@ -446,8 +568,65 @@
   updateView();
 })();
 </script>
+<script>
+(() => {
+  "use strict";
+  // Use the exact filenames saved inside the assets/ folder.
+  const cats = [
+    "kurt cobain 🎸☆.jpg",
+    "930978554247077511.jpg",
+    "Uma adorável mistura de posts felinos encantadores que___.jpg",
+    "Gato.jpg",
+    "1079104760744631651.jpg",
+    "gato fofo.jpg",
+    "1122944488588799054.jpg",
+    "925067579723456045.jpg",
+    "1126744400563626041.jpg",
+    "PP casal de gatinhos.jpg",
+    "1151091986066433231.jpg"
+  ];
+  const modal = document.getElementById("cats-modal");
+  const photo = document.getElementById("cats-photo");
+  const notice = document.getElementById("cats-status");
+  let bag = [], last = -1;
+
+  // Shuffle all 11 so each appears once per cycle, with no immediate repeat.
+  function nextIndex() {
+    if(!bag.length) {
+      bag = cats.map((_,i)=>i);
+      for(let i=bag.length-1;i>0;i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [bag[i],bag[j]] = [bag[j],bag[i]];
+      }
+      if(bag[bag.length-1]===last && bag.length>1)
+        [bag[0],bag[bag.length-1]] = [bag[bag.length-1],bag[0]];
+    }
+    last = bag.pop();
+    return last;
+  }
+
+  function nextCat() {
+    const name = cats[nextIndex()];
+    photo.hidden = true;
+    notice.textContent = "Carregando o gatinho…";
+    photo.onload = () => {
+      photo.hidden = false;
+      notice.textContent = "";
+    };
+    photo.onerror = () => {
+      photo.hidden = true;
+      notice.textContent = "Não encontrei a imagem “" + name + "”. Confira o nome em assets ou toque em Outro gato.";
+    };
+    photo.src = "assets/" + encodeURIComponent(name);
+  }
+
+  document.getElementById("open-cats").addEventListener("click", () => {
+    nextCat();
+    // Reuse the site's existing modal behavior.
+    openDialog(modal);
+  });
+  document.getElementById("next-cat").addEventListener("click", nextCat);
+})();
+</script>
 </body>
 </html>
-
-
-
