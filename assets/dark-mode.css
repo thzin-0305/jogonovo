@@ -1,1 +1,76 @@
+/* Cores do modo escuro */
+html[data-theme="dark"] body {
+    background-color: #19131b;
+    color: #f5dce5;
+    transition: background-color 0.3s, color 0.3s;
+}
 
+/* Cabeçalho */
+html[data-theme="dark"] header {
+    background-color: #251923;
+    border-color: #604052;
+}
+
+html[data-theme="dark"] header a {
+    color: #edb9c9;
+}
+
+/* Conteúdo e cartões */
+html[data-theme="dark"] main,
+html[data-theme="dark"] section,
+html[data-theme="dark"] article {
+    color: #f5dce5;
+}
+
+html[data-theme="dark"] .paper,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .polaroid {
+    background-color: #30232e;
+    color: #f5dce5;
+    border-color: #765063;
+}
+
+/* Botões */
+html[data-theme="dark"] button {
+    color: #f5dce5;
+}
+
+/* Campos */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea {
+    background-color: #30232e;
+    color: #ffffff;
+    border-color: #765063;
+}
+
+/* Links */
+html[data-theme="dark"] a {
+    color: #edb9c9;
+}
+
+/* Botão de alternância */
+.theme-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #b77c91;
+    background: #fff0f3;
+    color: #70192b;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.3s;
+}
+
+.theme-toggle:hover {
+    transform: rotate(-15deg);
+}
+
+html[data-theme="dark"] .theme-toggle {
+    background: #493342;
+    color: #ffe1a6;
+    border-color: #b77c91;
+}
